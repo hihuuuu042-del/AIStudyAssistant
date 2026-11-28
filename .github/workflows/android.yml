@@ -15,31 +15,36 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies
         run: |
-          sudo apt update
-          sudo apt install -y \
-            python3-pip \
-            git \
-            zip \
-            unzip \
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip \
             openjdk-17-jdk \
             build-essential \
-            libffi-dev \
-            libssl-dev
+            autoconf automake libtool \
+            pkg-config zlib1g-dev \
+            libffi-dev libssl-dev \
+            libltdl-dev
 
-      - name: Install Buildozer
+      - name: Create Python environment
         run: |
-          pip3 install --user --break-system-packages \
-            buildozer cython==0.29.36
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip setuptools wheel
+          .venv/bin/pip install buildozer cython==0.29.36
 
       - name: Build APK
         run: |
-          export PATH="$HOME/.local/bin:$PATH"
-          buildozer android debug
+          .venv/bin/buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AIStudyAssistant-APK
           path: bin/*.apk
+          if-no-files-found: error
