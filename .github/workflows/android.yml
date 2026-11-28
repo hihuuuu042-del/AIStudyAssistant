@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install system dependencies
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -32,7 +32,7 @@ jobs:
             libffi-dev libssl-dev \
             libltdl-dev
 
-      - name: Create Python environment
+      - name: Install Buildozer
         run: |
           python -m venv .venv
           .venv/bin/pip install --upgrade pip setuptools wheel
@@ -48,3 +48,4 @@ jobs:
           name: AIStudyAssistant-APK
           path: bin/*.apk
           if-no-files-found: error
+          
